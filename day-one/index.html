@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Day One</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #c8102e;
+    --red-deep: #7d0a1e;
+    --cream: #fffaf3;
+    --ink: #4a0d18;
+    --cut: 64px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--red-deep); }
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 96px 20px 48px;
+    overflow-x: hidden;
+    color: var(--ink);
+    font-family: "Fredoka", "Trebuchet MS", sans-serif;
+  }
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 35%, #df2a44 0%, var(--red) 40%, var(--red-deep) 100%);
+  }
+  #mints { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* Luggage tag, hanging from a string */
+  .hanger {
+    position: relative;
+    width: min(100%, 540px);
+    transform-origin: 50% -240px;
+    animation: sway 7s ease-in-out infinite alternate;
+    filter: drop-shadow(0 18px 24px rgba(50, 0, 10, .45));
+  }
+  .string {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 50px);
+    width: 5px;
+    height: 100vh;
+    margin-left: -2.5px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(160deg, #fff 0 7px, #f0b9c0 7px 10px);
+    z-index: 2;
+  }
+  .tag, .tag-inner {
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%, 0 var(--cut));
+  }
+  .tag {
+    padding: 16px;
+    background: repeating-conic-gradient(#fff 0 3.6deg, var(--red) 3.6deg 7.2deg);
+  }
+  .tag-inner {
+    --cut: 57px;
+    padding: 92px clamp(24px, 7vw, 52px) 52px;
+    background: var(--cream);
+    text-align: center;
+  }
+  .hole {
+    position: absolute;
+    top: 36px;
+    left: 50%;
+    width: 36px;
+    height: 36px;
+    margin-left: -18px;
+    border-radius: 50%;
+    background: var(--red-deep);
+    border: 7px solid #e7b04b;
+    z-index: 1;
+  }
+  h1 {
+    font: 400 clamp(3rem, 12vw, 4.75rem)/1 "Cherry Bomb One", "Trebuchet MS", sans-serif;
+    color: var(--red);
+    margin-bottom: 24px;
+  }
+  p {
+    font-size: clamp(1.25rem, 4.6vw, 1.6rem);
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  p + p { margin-top: 18px; }
+
+  @keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+  @media (prefers-reduced-motion: reduce) { .hanger { animation: none; } }
+</style>
+</head>
+<body>
+  <div class="backdrop"></div>
+  <canvas id="mints" aria-hidden="true"></canvas>
+
+  <main class="hanger">
+    <div class="string" aria-hidden="true"></div>
+    <div class="hole" aria-hidden="true"></div>
+    <div class="tag">
+      <div class="tag-inner">
+        <h1>Day One</h1>
+        <p>Did I forget my luggage? ... Maybe I left it for you.</p>
+        <p>Check in the suitcase that shares its color with a sweet winter treat.</p>
+      </div>
+    </div>
+  </main>
+
+<script>
+  const canvas = document.getElementById('mints');
+  const ctx = canvas.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const rand = (a, b) => a + Math.random() * (b - a);
+  let W, H, mints = [];
+
+  // Draw one peppermint up front, then stamp copies of it every frame.
+  const SPRITE = 192;
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = SPRITE;
+  (() => {
+    const c = sprite.getContext('2d');
+    const R = SPRITE / 2 - 6, stripes = 7, step = Math.PI * 2 / stripes;
+    c.translate(SPRITE / 2, SPRITE / 2);
+    c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
+    c.save(); c.clip();
+    c.fillStyle = '#d4142f';
+    for (let i = 0; i < stripes; i++) {
+      const a = i * step, b = a + step / 2, curl = 0.75, mid = R * 0.55;
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.quadraticCurveTo(Math.cos(a - curl) * mid, Math.sin(a - curl) * mid, Math.cos(a) * R, Math.sin(a) * R);
+      c.arc(0, 0, R, a, b);
+      c.quadraticCurveTo(Math.cos(b - curl) * mid, Math.sin(b - curl) * mid, 0, 0);
+      c.fill();
+    }
+    c.restore();
+    const edge = c.createRadialGradient(0, 0, R * 0.6, 0, 0, R);
+    edge.addColorStop(0, 'rgba(90,0,20,0)');
+    edge.addColorStop(1, 'rgba(90,0,20,.32)');
+    c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fillStyle = edge; c.fill();
+  })();
+
+  function makeMint(anywhere) {
+    const depth = Math.random();               // 0 = far away, 1 = close
+    const size = 14 + depth * 38;
+    return {
+      depth, size,
+      x: rand(0, W),
+      y: anywhere ? rand(-size, H) : -size,
+      fall: 28 + depth * 60,
+      sway: rand(10, 34), swaySpeed: rand(0.4, 1.1), phase: rand(0, 6.28),
+      angle: rand(0, 6.28), spin: rand(-0.9, 0.9)
+    };
+  }
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(34, Math.min(95, Math.round(W * H / 14000)));
+    while (mints.length < count) mints.push(makeMint(true));
+    mints.length = count;
+    mints.sort((a, b) => a.depth - b.depth);
+    draw(0);
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (const m of mints) {
+      ctx.save();
+      ctx.globalAlpha = 0.55 + m.depth * 0.45;
+      ctx.translate(m.x + Math.sin(t * m.swaySpeed + m.phase) * m.sway, m.y);
+      ctx.rotate(m.angle);
+      ctx.drawImage(sprite, -m.size / 2, -m.size / 2, m.size, m.size);
+      ctx.restore();
+    }
+  }
+
+  let last = 0;
+  function frame(now) {
+    if (still.matches) { draw(0); return; }
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    for (const m of mints) {
+      m.y += m.fall * dt;
+      m.angle += m.spin * dt;
+      if (m.y > H + m.size) { m.y = -m.size; m.x = rand(0, W); }
+      if (m.x > W) m.x = rand(0, W);
+    }
+    draw(now / 1000);
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener('resize', resize);
+  still.addEventListener('change', () => { if (!still.matches) requestAnimationFrame(frame); });
+  resize();
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

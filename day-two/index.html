@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Day Two</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Special+Elite&family=Yellowtail&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1d6b45;
+    --red: #bf1e2e;
+    --card: #fffbef;
+    --ink: #24372d;
+    --line: clamp(46px, 12vw, 56px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 130px 20px 64px;
+    overflow-x: hidden;
+    color: var(--ink);
+    font-family: "Kalam", "Segoe Print", cursive;
+  }
+  /* Gingham tablecloth */
+  .cloth {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(255,255,255,0) 35%, rgba(8,48,28,.5) 100%),
+      repeating-linear-gradient(0deg, rgba(29,107,69,.62) 0 36px, transparent 36px 72px),
+      repeating-linear-gradient(90deg, rgba(29,107,69,.62) 0 36px, transparent 36px 72px),
+      #f3f5e6;
+  }
+
+  /* String lights */
+  .lights { position: fixed; top: -8px; left: 0; display: flex; pointer-events: none; z-index: 3; }
+  .lights svg { flex: none; width: 260px; height: 96px; display: block; }
+  .bulb { animation: twinkle 2.6s ease-in-out infinite alternate; }
+
+  /* Papers caught in a draft */
+  .papers { position: fixed; inset: 0; overflow: hidden; pointer-events: none; perspective: 900px; }
+  .paper {
+    position: absolute;
+    top: var(--top);
+    left: 0;
+    width: var(--w);
+    animation: drift var(--time) linear var(--delay) infinite;
+  }
+  .sheet {
+    position: relative;
+    aspect-ratio: 8.5 / 11;
+    padding: 14% 12%;
+    background: #fff;
+    box-shadow: 0 8px 14px rgba(10, 45, 28, .35);
+    animation: flutter var(--flip) ease-in-out var(--delay) infinite alternate;
+  }
+  .sheet::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: repeating-linear-gradient(#a9b5ae 0 2px, transparent 2px 9px);
+  }
+  .sheet.sealed::after {
+    content: "";
+    position: absolute;
+    right: 12%;
+    bottom: 9%;
+    width: 26%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 3px #fff, inset 0 0 0 2px #e58a92;
+  }
+
+  /* Recipe card */
+  .card {
+    position: relative;
+    width: min(100%, 680px);
+    padding: 30px clamp(22px, 6vw, 52px) 34px;
+    background: var(--card);
+    border-radius: 10px;
+    transform: rotate(-1.2deg);
+    box-shadow: 0 2px 0 #e2d9bd, 0 24px 44px rgba(6, 40, 22, .45);
+    z-index: 2;
+  }
+  h1 {
+    font: 400 clamp(3.2rem, 13vw, 5rem)/1.1 "Yellowtail", "Segoe Script", cursive;
+    color: var(--red);
+  }
+  .holly { position: absolute; top: -26px; right: -14px; width: clamp(96px, 24vw, 138px); }
+  .lines {
+    margin: 14px calc(-1 * clamp(22px, 6vw, 52px)) 0;
+    padding: 0 clamp(22px, 6vw, 52px) var(--line);
+    border-top: 3px solid var(--red);
+    background: repeating-linear-gradient(transparent 0 calc(var(--line) - 2px), #bcd6df calc(var(--line) - 2px) var(--line));
+  }
+  p {
+    font-size: clamp(1.35rem, 5vw, 1.8rem);
+    line-height: var(--line);
+  }
+  em {
+    display: inline-block;
+    padding: .32em .45em .18em;
+    border: 3px solid currentColor;
+    border-radius: 5px;
+    color: var(--red);
+    font: 400 .84em/1 "Special Elite", "Courier New", monospace;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: rotate(-2.5deg);
+  }
+
+  @keyframes drift {
+    from { transform: translate3d(-30vw, 8vh, 0) rotate(-20deg); }
+    50%  { transform: translate3d(45vw, -10vh, 0) rotate(25deg); }
+    to   { transform: translate3d(120vw, 6vh, 0) rotate(70deg); }
+  }
+  @keyframes flutter {
+    from { transform: rotateX(-38deg) rotateY(-30deg); }
+    to   { transform: rotateX(42deg) rotateY(34deg); }
+  }
+  @keyframes twinkle { from { opacity: 1; } to { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) {
+    .paper, .sheet, .bulb { animation-play-state: paused; }
+  }
+</style>
+</head>
+<body>
+  <div class="cloth"></div>
+  <div class="papers" aria-hidden="true"></div>
+  <div class="lights" aria-hidden="true"></div>
+
+  <main class="card">
+    <svg class="holly" viewBox="0 0 140 110" aria-hidden="true">
+      <g fill="#1d6b45" stroke="#124a2f" stroke-width="2" stroke-linejoin="round">
+        <path id="leaf" d="M70 62 Q62 46 50 50 Q46 34 32 38 Q24 24 6 24 Q10 40 20 46 Q18 58 34 60 Q40 72 70 62Z"/>
+        <path d="M70 62 Q78 46 90 50 Q94 34 108 38 Q116 24 134 24 Q130 40 120 46 Q122 58 106 60 Q100 72 70 62Z"/>
+      </g>
+      <path d="M66 60 Q40 48 14 29 M74 60 Q100 48 126 29" fill="none" stroke="#7fb894" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#d3202f" stroke="#8c0f1d" stroke-width="2">
+        <circle cx="60" cy="66" r="11"/><circle cx="80" cy="66" r="11"/><circle cx="70" cy="82" r="11"/>
+      </g>
+      <g fill="#fff" opacity=".8"><circle cx="56" cy="62" r="3"/><circle cx="76" cy="62" r="3"/><circle cx="66" cy="78" r="3"/></g>
+    </svg>
+    <h1>Day Two</h1>
+    <div class="lines">
+      <p>This treat is easy to make but hard to reach. Be careful, we wouldn't want to lose any <em>important documents</em>.</p>
+    </div>
+  </main>
+
+<script>
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  // Drifting papers
+  const papers = document.querySelector('.papers');
+  const count = innerWidth < 700 ? 10 : 18;
+  for (let i = 0; i < count; i++) {
+    const time = rand(15, 28);
+    const paper = document.createElement('div');
+    paper.className = 'paper';
+    paper.style.cssText =
+      `--top:${(i + Math.random()) / count * 100 - 5}%;--w:${rand(48, 104)}px;` +
+      `--time:${time}s;--delay:${-rand(0, time)}s;--flip:${rand(1.8, 3.6)}s`;
+    paper.innerHTML = `<div class="sheet${i % 3 === 0 ? ' sealed' : ''}"></div>`;
+    papers.append(paper);
+  }
+
+  // String lights: enough swags to cover even very wide screens
+  const colors = ['#e0303f', '#ffc83d', '#3fa7e0', '#ff8a3d', '#f26ca7'];
+  const lights = document.querySelector('.lights');
+  for (let s = 0; s < Math.ceil(Math.max(innerWidth, screen.width) / 260) + 1; s++) {
+    let bulbs = '';
+    for (let b = 0; b < 5; b++) {
+      const t = (b + 0.5) / 5;
+      const x = t * 260, y = 12 + 4 * 44 * t * (1 - t);
+      const color = colors[(s * 5 + b + s) % colors.length];
+      bulbs += `<g transform="translate(${x} ${y})">
+        <g class="bulb" style="animation-delay:${-rand(0, 5)}s">
+          <circle cy="20" r="20" fill="${color}" opacity=".28"/>
+          <path d="M-7 10 Q-12 24 0 34 Q12 24 7 10Z" fill="${color}"/>
+          <path d="M-3 14 Q-5 20 -2 25" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
+        </g>
+        <rect x="-6" y="0" width="12" height="11" rx="2" fill="#123d29"/></g>`;
+    }
+    lights.insertAdjacentHTML('beforeend',
+      `<svg viewBox="0 0 260 96"><path d="M0 12 Q130 100 260 12" fill="none" stroke="#123d29" stroke-width="4"/>${bulbs}</svg>`);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Day Three</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Lora:ital,wght@0,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #170a06;
+    --ink: #43200d;
+    --ember: #a8320c;
+    --rim: 30px;            /* half the height of the candle's round top */
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--night); }
+  body { font-family: "Lora", Georgia, serif; color: var(--ink); }
+
+  .room {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 190px 24px 84px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 30%, #4a1e0c 0%, #2a1009 45%, var(--night) 100%);
+  }
+  .table {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 128px;
+    background:
+      radial-gradient(ellipse 620px 120px at 50% 30%, rgba(255, 160, 60, .5), transparent),
+      linear-gradient(#4d2410, #230e06);
+    border-top: 2px solid #6d3718;
+  }
+
+  /* Light thrown into the room by the flame */
+  .glow {
+    position: absolute;
+    top: 110px;
+    left: 50%;
+    border-radius: 50%;
+    pointer-events: none;
+    translate: -50% -50%;
+  }
+  .glow.far {
+    width: 1500px; height: 1500px;
+    background: radial-gradient(circle, rgba(255, 150, 50, .5), rgba(255, 120, 30, .16) 42%, transparent 68%);
+    animation: breathe 4.3s ease-in-out infinite;
+  }
+  .glow.near {
+    width: 520px; height: 520px;
+    background: radial-gradient(circle, rgba(255, 226, 150, .75), rgba(255, 170, 60, .28) 40%, transparent 70%);
+    animation: breathe 2.7s ease-in-out infinite reverse;
+  }
+
+  .candle {
+    position: relative;
+    flex: 1;
+    width: min(100%, 470px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 104px clamp(28px, 8vw, 54px) 64px;
+    text-align: center;
+    border-radius: 0 0 50% 50% / 0 0 var(--rim) var(--rim);
+    background:
+      linear-gradient(90deg, rgba(110, 50, 15, .55), transparent 20%, transparent 80%, rgba(110, 50, 15, .55)),
+      linear-gradient(#ffd98c, #fbe3b4 34%, #f0cf9c 70%, #d9a970);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .5);
+  }
+  .top {
+    position: absolute;
+    top: calc(-1 * var(--rim));
+    left: 0;
+    width: 100%;
+    height: calc(var(--rim) * 2);
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #fff6cf 0%, #ffd877 38%, #f7b650 66%, #ffe6ae 70%, #f6cf8e 100%);
+  }
+  .drips { position: absolute; top: 0; left: 0; width: 100%; height: 120px; }
+  .flame {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 8px);
+    width: 84px;
+    margin-left: -42px;
+    overflow: visible;
+  }
+  .flame .dance { transform-origin: 50px 172px; animation: flicker 1.9s ease-in-out infinite; }
+  .flame .core  { transform-origin: 50px 172px; animation: flicker 1.3s ease-in-out infinite reverse; }
+
+  h1 {
+    font: 400 clamp(2.7rem, 11vw, 3.9rem)/1.1 "Berkshire Swash", Georgia, serif;
+    color: var(--ember);
+    margin-bottom: 20px;
+  }
+  p {
+    font-size: clamp(1.2rem, 4.6vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+  p + p { margin-top: 14px; }
+  .keep { white-space: nowrap; }
+  em {
+    font-weight: 600;
+    color: var(--ember);
+    animation: kindle 3.4s ease-in-out infinite;
+  }
+
+  .sprig { position: absolute; bottom: -34px; width: clamp(110px, 30vw, 170px); }
+  .sprig.left { left: -46px; }
+  .sprig.right { right: -46px; transform: scaleX(-1); }
+
+  @keyframes flicker {
+    0%, 100% { transform: scale(1, 1) skewX(0deg); }
+    18% { transform: scale(.96, 1.05) skewX(1.6deg); }
+    37% { transform: scale(1.03, .95) skewX(-1.2deg); }
+    55% { transform: scale(.97, 1.07) skewX(-2.2deg); }
+    76% { transform: scale(1.02, .98) skewX(1.8deg); }
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: .9; transform: scale(1); }
+    24% { opacity: 1; transform: scale(1.03); }
+    46% { opacity: .8; transform: scale(.98); }
+    71% { opacity: .97; transform: scale(1.02); }
+  }
+  @keyframes kindle {
+    0%, 100% { text-shadow: 0 0 10px rgba(255, 170, 40, .7); }
+    50% { text-shadow: 0 0 18px rgba(255, 140, 20, 1); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+  <div class="room">
+    <div class="table" aria-hidden="true"></div>
+    <div class="glow far" aria-hidden="true"></div>
+    <div class="glow near" aria-hidden="true"></div>
+
+    <main class="candle">
+      <svg class="drips" viewBox="0 0 470 120" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#ffe3a6" d="M0 0 Q235 60 470 0 V62 Q466 80 456 62 V46 Q450 32 440 44 Q432 52 426 46 V92 Q418 110 408 92 V52 Q396 38 380 46 Q235 66 112 48 Q98 44 94 56 V78 Q86 94 76 78 V48 Q66 34 54 44 Q44 50 40 42 V104 Q30 120 20 104 V34 Q10 24 0 30Z"/>
+      </svg>
+      <div class="top" aria-hidden="true"></div>
+      <svg class="flame" viewBox="0 0 100 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="outer" cx="50%" cy="72%" r="72%">
+            <stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#ffc344"/><stop offset="1" stop-color="#ff7a1a"/>
+          </radialGradient>
+          <radialGradient id="inner" cx="50%" cy="68%" r="65%">
+            <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe994"/>
+          </radialGradient>
+        </defs>
+        <path d="M50 198 Q47 178 51 152" fill="none" stroke="#2b140a" stroke-width="6" stroke-linecap="round"/>
+        <path class="dance" fill="url(#outer)" d="M50 6 C58 50 86 84 86 128 C86 158 70 176 50 176 C30 176 14 158 14 128 C14 84 44 54 50 6Z"/>
+        <path class="core" fill="url(#inner)" d="M50 74 C54 98 69 114 69 138 C69 157 61 168 50 168 C39 168 31 157 31 138 C31 114 47 100 50 74Z"/>
+        <path d="M50 172 Q48 162 51 152" fill="none" stroke="#6b3313" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+
+      <h1>Day Three</h1>
+      <p>I've misplaced my <span class="keep">in-flight</span> entertainment.</p>
+      <p>All I remember is going downstairs to pick out a new <em>candle</em>...</p>
+
+      <svg class="sprig left" viewBox="0 0 170 100" aria-hidden="true"><use href="#holly"/></svg>
+      <svg class="sprig right" viewBox="0 0 170 100" aria-hidden="true"><use href="#holly"/></svg>
+    </main>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="holly" viewBox="0 0 170 100">
+      <g fill="#2f6b3a" stroke="#173d20" stroke-width="2" stroke-linejoin="round">
+        <path d="M88 62 Q78 42 64 47 Q58 28 42 33 Q30 16 8 18 Q14 36 26 42 Q24 58 44 60 Q52 74 88 62Z"/>
+        <path d="M88 62 Q94 40 108 43 Q112 24 128 28 Q138 14 158 12 Q156 32 144 40 Q148 54 130 58 Q122 72 88 62Z"/>
+        <path d="M84 66 Q66 62 60 74 Q44 68 38 80 Q24 80 12 92 Q30 99 42 94 Q54 101 64 91 Q80 92 84 66Z"/>
+      </g>
+      <path d="M84 60 Q50 46 18 23 M92 60 Q126 44 150 17 M80 70 Q50 82 22 91" fill="none" stroke="#8fbf7f" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#cf2a22" stroke="#7e120f" stroke-width="2">
+        <circle cx="80" cy="64" r="11"/><circle cx="100" cy="68" r="11"/><circle cx="86" cy="82" r="11"/>
+      </g>
+      <g fill="#ffe2b0"><circle cx="77" cy="60" r="3"/><circle cx="97" cy="64" r="3"/><circle cx="83" cy="78" r="3"/></g>
+    </symbol>
+  </svg>
+</body>
+</html>

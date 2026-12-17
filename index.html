@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Christmas Scavenger Hunt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html { background: #0f2547; }
+  body {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+    padding: clamp(40px, 8vh, 88px) 20px 72px;
+    overflow-x: hidden;
+    color: #fff;
+    font-family: "Fredoka", "Trebuchet MS", sans-serif;
+    background: linear-gradient(#0f2547, #24508a 75%, #4379b5);
+  }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .ground {
+    position: absolute;
+    left: -10%; right: -10%; bottom: 0;
+    height: 170px;
+    border-radius: 50% 50% 0 0 / 60px 60px 0 0;
+    background: linear-gradient(#fff, #d3e4f5);
+  }
+  header, nav { position: relative; text-align: center; }
+  h1 {
+    font: 400 clamp(2.7rem, 9vw, 5.2rem)/1.05 "Cherry Bomb One", "Trebuchet MS", sans-serif;
+    text-wrap: balance;
+    text-shadow: 0 4px 0 rgba(8, 24, 54, .55);
+  }
+  header p { margin-top: 14px; text-wrap: balance; font-size: clamp(1.15rem, 4vw, 1.45rem); }
+
+  nav { display: flex; align-items: flex-end; justify-content: center; gap: clamp(28px, 5vw, 64px); }
+
+  /* Presents */
+  .gift { display: block; width: 250px; color: #4a0d18; text-decoration: none; filter: drop-shadow(0 14px 12px rgba(20, 50, 90, .35)); }
+  .lid { position: relative; z-index: 1; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 8% 100%; }
+  .bow { display: block; width: 130px; margin: 0 auto -7px; }
+  .bow path, .bow rect { fill: var(--ribbon); stroke: var(--ribbon-edge); stroke-width: 2.5; stroke-linejoin: round; }
+  .top, .box {
+    background:
+      linear-gradient(90deg, transparent calc(50% - 17px), var(--ribbon-edge) 0 calc(50% - 15px), var(--ribbon) 0 calc(50% + 15px), var(--ribbon-edge) 0 calc(50% + 17px), transparent 0),
+      var(--wrap);
+  }
+  .top { height: 46px; border-radius: 6px; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .12); }
+  .box {
+    display: grid;
+    place-items: center;
+    width: calc(100% - 20px);
+    height: var(--h);
+    margin: 0 auto;
+    border-radius: 0 0 8px 8px;
+    box-shadow: inset 0 12px 10px -6px rgba(0, 0, 0, .3);
+  }
+  .tag {
+    padding: 10px 22px 12px;
+    border-radius: 8px;
+    background: #fffaf3;
+    font: 400 1.75rem/1.1 "Cherry Bomb One", "Trebuchet MS", sans-serif;
+    transform: rotate(-3deg);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .3);
+  }
+  .gift:nth-child(2) .tag { transform: rotate(2.5deg); }
+  .gift:hover .lid, .gift:focus-visible .lid { transform: translateY(-16px) rotate(-6deg); }
+  .gift:focus-visible { outline: 4px solid #ffcf4d; outline-offset: 8px; border-radius: 10px; }
+
+  .one {
+    --h: 160px; --ribbon: #fff; --ribbon-edge: #e3b9bf;
+    --wrap: repeating-linear-gradient(45deg, #c8102e 0 20px, #df3a50 20px 40px);
+  }
+  .two {
+    --h: 200px; --ribbon: #d3202f; --ribbon-edge: #8c0f1d;
+    --wrap:
+      repeating-linear-gradient(0deg, rgba(29, 107, 69, .6) 0 16px, transparent 16px 32px),
+      repeating-linear-gradient(90deg, rgba(29, 107, 69, .6) 0 16px, transparent 16px 32px),
+      #eef3df;
+  }
+  .three {
+    --h: 145px; --ribbon: #1d6b45; --ribbon-edge: #0f432a;
+    --wrap: radial-gradient(circle, #fff3c4 0 4px, transparent 5px) 0 0 / 28px 28px, #eea92f;
+  }
+
+  @media (max-width: 860px) {
+    body { justify-content: flex-start; gap: 36px; }
+    nav { flex-direction: column; align-items: center; gap: 30px; }
+    .gift { --h: 112px; width: min(260px, 80vw); }
+  }
+  @media (prefers-reduced-motion: reduce) { .lid { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="ground" aria-hidden="true"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <header>
+    <h1>Christmas Scavenger Hunt</h1>
+    <p>Open one present each day. No peeking!</p>
+  </header>
+
+  <nav aria-label="Daily clues">
+    <a class="gift one" href="day-one/index.html">
+      <div class="lid"><svg class="bow" viewBox="0 0 130 62" aria-hidden="true"><path d="M65 46 C44 4 10 -4 8 22 C6 48 40 52 65 46Z M65 46 C86 4 120 -4 122 22 C124 48 90 52 65 46Z"/><rect x="52" y="32" width="26" height="26" rx="8"/></svg><div class="top"></div></div>
+      <div class="box"><span class="tag">Day One</span></div>
+    </a>
+    <a class="gift two" href="day-two/index.html">
+      <div class="lid"><svg class="bow" viewBox="0 0 130 62" aria-hidden="true"><path d="M65 46 C44 4 10 -4 8 22 C6 48 40 52 65 46Z M65 46 C86 4 120 -4 122 22 C124 48 90 52 65 46Z"/><rect x="52" y="32" width="26" height="26" rx="8"/></svg><div class="top"></div></div>
+      <div class="box"><span class="tag">Day Two</span></div>
+    </a>
+    <a class="gift three" href="day-three/index.html">
+      <div class="lid"><svg class="bow" viewBox="0 0 130 62" aria-hidden="true"><path d="M65 46 C44 4 10 -4 8 22 C6 48 40 52 65 46Z M65 46 C86 4 120 -4 122 22 C124 48 90 52 65 46Z"/><rect x="52" y="32" width="26" height="26" rx="8"/></svg><div class="top"></div></div>
+      <div class="box"><span class="tag">Day Three</span></div>
+    </a>
+  </nav>
+
+<script>
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  let W, H, flakes = [], last = 0;
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    flakes = Array.from({ length: Math.min(160, Math.round(W * H / 7000)) }, () => {
+      const r = rand(1, 3.6);
+      return { r, x: rand(0, W), y: rand(0, H), fall: 14 + r * 14, phase: rand(0, 6.28) };
+    });
+    draw(0);
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flakes) {
+      ctx.beginPath();
+      ctx.arc(f.x + Math.sin(t * 0.7 + f.phase) * 16, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    for (const f of flakes) {
+      f.y += f.fall * dt;
+      if (f.y > H + 5) { f.y = -5; f.x = rand(0, W); }
+    }
+    draw(now / 1000);
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', resize);
+  resize();
+  if (!still) requestAnimationFrame(frame);
+</script>
+</body>
+</html>
